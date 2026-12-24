@@ -14,7 +14,9 @@
                 <td><x-stars :rating="$review->rating" /></td>
                 <td>{{ $review->comment ?? '-' }}</td>
                 <td class="text-end text-nowrap"><a href="{{ route('bookings.show', $review->booking_id) }}" class="btn btn-sm btn-outline-primary">Booking</a>
+                    @if (auth()->user()->isAdmin() || $review->user_id === auth()->id())
                     <x-action :action="route('reviews.destroy', $review)" method="DELETE" confirm="Hapus ulasan ini?" class="btn-sm btn-outline-danger">Hapus</x-action>
+                    @endif
                 </td>
             </tr>
         @endforeach

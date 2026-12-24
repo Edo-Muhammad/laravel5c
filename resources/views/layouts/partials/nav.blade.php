@@ -16,6 +16,19 @@
                     @endforeach
                 </div>
             </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle"></i> <span class="d-none d-md-inline">{{ auth()->user()->name }}</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <span class="dropdown-item-text"><x-badge :value="auth()->user()->role" /></span>
+                    <a class="dropdown-item" href="{{ route('profile.edit') }}">Profil</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="dropdown-item text-danger">Keluar</button>
+                    </form>
+                </div>
+            </li>
         </ul>
     </div>
 </nav>

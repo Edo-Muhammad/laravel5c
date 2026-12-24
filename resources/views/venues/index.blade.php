@@ -1,7 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Venue')
 @section('actions')
+    @if (! auth()->user()->isCustomer())
     <a href="{{ route('venues.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Venue</a>
+    @endif
 @endsection
 @section('content')
     <x-data-card :rows="$venues" :columns="['Venue', 'Kota', 'Pemilik', 'Jam buka', 'Lapangan', 'Status', '']" search="Cari nama atau alamat">

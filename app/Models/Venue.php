@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\TimeOnly;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,5 +43,15 @@ class Venue extends Model
         $rating = Review::whereHas('booking.court', fn ($q) => $q->where('venue_id', $this->id))->avg('rating');
 
         return $rating === null ? null : round((float) $rating, 1);
+    }
+
+    /** Hanya data yang boleh dilihat pengguna ini. */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        match ($user->role) {
+            'admin' => null,
+            'owner' => $query->where('owner_id', $user->id),
+            default => $query->where('status', 'active'),
+        };
     }
 }

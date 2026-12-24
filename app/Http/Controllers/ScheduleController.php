@@ -7,6 +7,7 @@ use App\Models\Schedule;
 use App\Services\ScheduleGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -14,7 +15,7 @@ class ScheduleController extends Controller
 {
     public function index(Request $request): View
     {
-        $schedules = Schedule::with('court.venue')
+        $schedules = Schedule::visibleTo($request->user())->with('court.venue')
             // Tanpa pilihan tanggal, tampilkan mulai hari ini.
             ->when($request->date('date'), fn ($query, $date) => $query->where('date', $date->toDateString()),
                 fn ($query) => $query->where('date', '>=', today()->toDateString()))
@@ -22,18 +23,18 @@ class ScheduleController extends Controller
             ->when($request->status, fn ($query, $status) => $query->where('status', $status))
             ->orderBy('date')->orderBy('start_time')->orderBy('court_id')->paginate(15)->withQueryString();
 
-        return view('schedules.index', ['schedules' => $schedules, 'courts' => $this->courtOptions()]);
+        return view('schedules.index', ['schedules' => $schedules, 'courts' => $this->courtOptions($request)]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('schedules.create', ['courts' => $this->courtOptions()]);
+        return view('schedules.create', ['courts' => $this->courtOptions($request)]);
     }
 
     public function store(Request $request, ScheduleGenerator $generator): RedirectResponse
     {
         $data = $request->validate([
-            'court_id' => ['required', Rule::exists('courts', 'id')],
+            'court_id' => ['required', Rule::in($this->courtOptions($request)->keys())],
             'from' => ['required', 'date', 'after_or_equal:today'],
             'to' => ['required', 'date', 'after_or_equal:from'],
         ]);
@@ -50,6 +51,7 @@ class ScheduleController extends Controller
 
     public function edit(Schedule $schedule): View|RedirectResponse
     {
+        Gate::authorize('manage', $schedule->court->venue);
         if ($schedule->status === 'booked') {
             return redirect()->route('schedules.index')->with('error', 'Slot yang sudah dipesan tidak bisa diubah.');
         }
@@ -59,6 +61,7 @@ class ScheduleController extends Controller
 
     public function update(Request $request, Schedule $schedule): RedirectResponse
     {
+        Gate::authorize('manage', $schedule->court->venue);
         $data = $request->validate([
             'price' => ['required', 'numeric', 'min:1000', 'max:9999999999'],
             'status' => ['required', Rule::in(['available', 'blocked'])],
@@ -73,6 +76,7 @@ class ScheduleController extends Controller
 
     public function destroy(Schedule $schedule): RedirectResponse
     {
+        Gate::authorize('manage', $schedule->court->venue);
         if ($schedule->bookings()->exists()) {
             return back()->with('error', 'Slot ini punya riwayat booking. Blokir saja bila tidak dipakai.');
         }
@@ -81,9 +85,9 @@ class ScheduleController extends Controller
         return back()->with('success', 'Slot jadwal berhasil dihapus.');
     }
 
-    private function courtOptions()
+    private function courtOptions(Request $request)
     {
-        return Court::with('venue')->orderBy('venue_id')->orderBy('name')->get()
+        return Court::visibleTo($request->user())->with('venue')->orderBy('venue_id')->orderBy('name')->get()
             ->mapWithKeys(fn (Court $court) => [$court->id => $court->venue->name.' – '.$court->name]);
     }
 }

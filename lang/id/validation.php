@@ -45,6 +45,7 @@ return [
         'close_time' => 'jam tutup',
         'comment' => 'komentar',
         'court_id' => 'lapangan',
+        'current_password' => 'password saat ini',
         'date' => 'tanggal',
         'email' => 'email',
         'from' => 'tanggal mulai',

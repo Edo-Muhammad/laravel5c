@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Casts\TimeOnly;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -61,5 +62,15 @@ class Booking extends Model
     public function endsAt(): CarbonImmutable
     {
         return $this->booking_date->setTimeFromTimeString($this->end_time);
+    }
+
+    /** Hanya data yang boleh dilihat pengguna ini. */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        match ($user->role) {
+            'admin' => null,
+            'owner' => $query->whereHas('court.venue', fn ($venue) => $venue->where('owner_id', $user->id)),
+            default => $query->where('user_id', $user->id),
+        };
     }
 }

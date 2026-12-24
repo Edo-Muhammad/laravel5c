@@ -18,6 +18,14 @@ class PadelCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs($this->admin = User::factory()->admin()->create());
+    }
+
     public function test_venue_crud_and_validation(): void
     {
         $owner = User::factory()->owner()->create();
@@ -93,18 +101,20 @@ class PadelCrudTest extends TestCase
         $booking = Booking::sole();
         $payment = $booking->payment;
 
+        $this->actingAs($customer);
         $this->post("/payments/$payment->id/proof", ['proof' => UploadedFile::fake()->create('virus.php', 5)])->assertSessionHasErrors('proof');
         $this->post("/payments/$payment->id/proof", ['proof' => UploadedFile::fake()->image('bukti.jpg')])->assertSessionHas('success');
         Storage::disk('local')->assertExists($payment->fresh()->proof);
         $this->get("/payments/$payment->id/proof")->assertOk();
 
-        $this->patch("/payments/$payment->id/confirm")->assertSessionHas('success');
+        $this->actingAs($this->admin)->patch("/payments/$payment->id/confirm")->assertSessionHas('success');
         $this->assertSame('confirmed', $booking->fresh()->status);
-        $this->post("/bookings/$booking->id/review", ['rating' => 5])->assertSessionHas('error');
-        $this->patch("/bookings/$booking->id/complete")->assertSessionHas('error');
+        $this->actingAs($customer)->post("/bookings/$booking->id/review", ['rating' => 5])->assertSessionHas('error');
+        $this->actingAs($this->admin)->patch("/bookings/$booking->id/complete")->assertSessionHas('error');
 
         $this->travelTo(today()->addDays(2));
         $this->patch("/bookings/$booking->id/complete")->assertSessionHas('success');
+        $this->actingAs($customer);
         $this->post("/bookings/$booking->id/review", ['rating' => 6])->assertSessionHasErrors('rating');
         $this->post("/bookings/$booking->id/review", ['rating' => 5, 'comment' => 'Mantap'])->assertSessionHas('success');
         $this->post("/bookings/$booking->id/review", ['rating' => 1])->assertSessionHas('error');

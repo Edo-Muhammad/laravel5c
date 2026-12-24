@@ -1,15 +1,20 @@
 @php
-    $menu = [
+    $user = auth()->user();
+    $manager = ! $user->isCustomer();
+    $menu = array_filter([
         ['Dashboard', 'dashboard', 'bi-speedometer', 'dashboard'],
         'TRANSAKSI',
         ['Booking', 'bookings.index', 'bi-calendar-check', 'bookings.*'],
         ['Pembayaran', 'payments.index', 'bi-credit-card', 'payments.*'],
         ['Ulasan', 'reviews.index', 'bi-star', 'reviews.*'],
-        'DATA MASTER',
+        $manager ? 'DATA MASTER' : 'CARI LAPANGAN',
         ['Venue', 'venues.index', 'bi-building', 'venues.*'],
-        ['Lapangan', 'courts.index', 'bi-grid-1x2', 'courts.*'],
-        ['Jadwal', 'schedules.index', 'bi-clock', 'schedules.*'],
-    ];
+        $manager ? ['Lapangan', 'courts.index', 'bi-grid-1x2', 'courts.*'] : null,
+        $manager ? ['Jadwal', 'schedules.index', 'bi-clock', 'schedules.*'] : null,
+        $manager ? 'PENGELOLAAN' : null,
+        $manager ? ['Laporan', 'reports.index', 'bi-file-earmark-pdf', 'reports.*'] : null,
+        $user->isAdmin() ? ['Pengguna', 'users.index', 'bi-people', 'users.*'] : null,
+    ]);
 @endphp
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <div class="sidebar-brand">

@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Booking #'.$booking->id)
 @section('actions')
-    @if ($booking->status === 'confirmed' && $booking->endsAt()->isPast())
+    <a href="{{ route('bookings.invoice', $booking) }}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-pdf"></i> Nota PDF</a>
+    @if (auth()->user()->can('manage', $booking) && $booking->status === 'confirmed' && $booking->endsAt()->isPast())
         <x-action :action="route('bookings.complete', $booking)" class="btn-success">Tandai Selesai</x-action>
     @endif
     @if (in_array($booking->status, ['pending', 'confirmed']))
@@ -39,12 +40,14 @@
                         @if ($payment->proof)
                             <a href="{{ route('payments.proof', $payment) }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-3"><i class="bi bi-image"></i> Lihat bukti</a>
                         @endif
-                        @if ($payment->status === 'pending')
+                        @if ($payment->status === 'pending' && $payment->method !== 'cash' && auth()->user()->can('own', $booking))
                             <form method="POST" action="{{ route('payments.upload', $payment) }}" enctype="multipart/form-data" class="mt-3">
                                 @csrf
                                 <x-field name="proof" label="Bukti pembayaran (JPG, PNG, atau WebP, maks. 2 MB)" type="file" accept="image/*" />
                                 <button class="btn btn-primary btn-sm">Unggah bukti</button>
                             </form>
+                        @endif
+                        @if ($payment->status === 'pending' && auth()->user()->can('manage', $booking))
                             <hr>
                             <x-action :action="route('payments.confirm', $payment)" class="btn-sm btn-success">Setujui</x-action>
                             <x-action :action="route('payments.reject', $payment)" confirm="Tolak pembayaran ini? Booking akan dibatalkan." class="btn-sm btn-outline-danger">Tolak</x-action>
@@ -57,7 +60,7 @@
                     <div class="card-header"><h2 class="card-title">Ulasan</h2></div>
                     <div class="card-body"><x-stars :rating="$booking->review->rating" /><p class="mb-0 mt-2">{{ $booking->review->comment }}</p></div>
                 </div>
-            @elseif ($booking->status === 'completed')
+            @elseif ($booking->status === 'completed' && auth()->user()->can('own', $booking))
                 <div class="card mb-3">
                     <div class="card-header"><h2 class="card-title">Beri ulasan</h2></div>
                     <form method="POST" action="{{ route('reviews.store', $booking) }}" class="card-body">

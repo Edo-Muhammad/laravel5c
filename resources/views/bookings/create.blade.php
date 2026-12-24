@@ -36,7 +36,9 @@
                 </div>
                 @error('schedule_id') <p class="text-danger">{{ $message }}</p> @enderror
                 <div class="row">
-                    <div class="col-md-6"><x-field name="user_id" label="Customer" type="select" :options="$customers" /></div>
+                    @if ($customers)
+                        <div class="col-md-6"><x-field name="user_id" label="Customer" type="select" :options="$customers" /></div>
+                    @endif
                     <div class="col-md-6"><x-field name="method" label="Metode pembayaran" type="select" :options="Format::options(['transfer', 'e_wallet', 'qris', 'cash'])" /></div>
                 </div>
             </div>

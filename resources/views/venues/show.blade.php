@@ -1,9 +1,11 @@
 @extends('layouts.app')
 @section('title', $venue->name)
 @section('actions')
+    @can('manage', $venue)
     <a href="{{ route('courts.create', ['venue_id' => $venue->id]) }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Lapangan</a>
     <a href="{{ route('venues.edit', $venue) }}" class="btn btn-outline-primary">Ubah</a>
     <x-action :action="route('venues.destroy', $venue)" method="DELETE" confirm="Hapus venue ini beserta lapangan dan jadwalnya?" class="btn-outline-danger">Hapus</x-action>
+    @endcan
 @endsection
 @section('content')
     <div class="row">

@@ -1,31 +1,65 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CourtController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VenueController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
-Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-Route::resource('venues', VenueController::class);
-Route::resource('courts', CourtController::class)->except('show');
-Route::resource('schedules', ScheduleController::class)->except('show');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+});
 
-Route::resource('bookings', BookingController::class)->only(['index', 'create', 'store', 'show']);
-Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
-Route::patch('/bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
+// Siapa pun yang sudah login. Data dibatasi lewat scope visibleTo() dan policy.
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 
-Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');
-Route::post('/payments/{payment}/proof', [PaymentController::class, 'uploadProof'])->name('payments.upload');
-Route::patch('/payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm');
-Route::patch('/payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
+    // Pengelola venue
+    Route::middleware('role:admin,owner')->group(function () {
+        Route::resource('venues', VenueController::class)->except(['index', 'show']);
+        Route::resource('courts', CourtController::class)->except('show');
+        Route::resource('schedules', ScheduleController::class)->except('show');
+        Route::patch('/bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
+        Route::patch('/payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm');
+        Route::patch('/payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/bookings', [ReportController::class, 'bookings'])->name('reports.bookings');
+        Route::get('/reports/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
+    });
 
-Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
-Route::post('/bookings/{booking}/review', [ReviewController::class, 'store'])->name('reviews.store');
-Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+    // Pemesan
+    Route::middleware('role:admin,customer')->group(function () {
+        Route::resource('bookings', BookingController::class)->only(['create', 'store']);
+        Route::post('/bookings/{booking}/review', [ReviewController::class, 'store'])->name('reviews.store');
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('users', UserController::class)->except('show');
+    });
+
+    Route::resource('venues', VenueController::class)->only(['index', 'show']);
+    Route::resource('bookings', BookingController::class)->only(['index', 'show']);
+    Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::get('/bookings/{booking}/invoice', [ReportController::class, 'invoice'])->name('bookings.invoice');
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');
+    Route::post('/payments/{payment}/proof', [PaymentController::class, 'uploadProof'])->name('payments.upload');
+    Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+});
