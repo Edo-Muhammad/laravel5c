@@ -1,0 +1,21 @@
+<nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka atau tutup menu"><i class="bi bi-list"></i></a>
+            </li>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item dropdown">
+                <a class="nav-link" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ganti tema">
+                    <i class="bi bi-circle-half"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    @foreach (['light' => 'Terang', 'dark' => 'Gelap', 'auto' => 'Ikuti sistem'] as $theme => $label)
+                        <button type="button" class="dropdown-item" data-bs-theme-value="{{ $theme }}">{{ $label }}</button>
+                    @endforeach
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>
