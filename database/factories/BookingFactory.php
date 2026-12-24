@@ -14,7 +14,7 @@ class BookingFactory extends Factory
     {
         // Data slot disalin dari jadwalnya, sama seperti BookingService.
         $slot = fn (array $attributes) => Schedule::findOrFail($attributes['schedule_id']);
-        
+
         return [
             'user_id' => User::factory(),
             'schedule_id' => Schedule::factory()->state(['status' => 'booked']),

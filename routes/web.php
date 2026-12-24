@@ -12,9 +12,20 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard');
 Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-Route::resource('venues', VenueController::class)->only(['index', 'show']);
-Route::resource('courts', CourtController::class)->only('index');
-Route::resource('schedules', ScheduleController::class)->only('index');
-Route::resource('bookings', BookingController::class)->only(['index', 'show']);
-Route::resource('payments', PaymentController::class)->only('index');
-Route::resource('reviews', ReviewController::class)->only('index');
+Route::resource('venues', VenueController::class);
+Route::resource('courts', CourtController::class)->except('show');
+Route::resource('schedules', ScheduleController::class)->except('show');
+
+Route::resource('bookings', BookingController::class)->only(['index', 'create', 'store', 'show']);
+Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+Route::patch('/bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
+
+Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');
+Route::post('/payments/{payment}/proof', [PaymentController::class, 'uploadProof'])->name('payments.upload');
+Route::patch('/payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm');
+Route::patch('/payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
+
+Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+Route::post('/bookings/{booking}/review', [ReviewController::class, 'store'])->name('reviews.store');
+Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');

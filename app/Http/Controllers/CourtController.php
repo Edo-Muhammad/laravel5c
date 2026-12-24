@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Court;
 use App\Models\Venue;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CourtController extends Controller
@@ -17,8 +19,59 @@ class CourtController extends Controller
             ->when($request->type, fn ($query, $type) => $query->where('type', $type))
             ->when($request->status, fn ($query, $status) => $query->where('status', $status))
             ->orderBy('venue_id')->orderBy('name')->paginate(10)->withQueryString();
-        $venues = Venue::orderBy('name')->pluck('name', 'id');
 
-        return view('courts.index', compact('courts', 'venues'));
+        return view('courts.index', ['courts' => $courts, 'venues' => $this->venueOptions()]);
+    }
+
+    public function create(Request $request): View
+    {
+        $court = new Court(['venue_id' => $request->venue_id, 'status' => 'available']);
+
+        return view('courts.form', ['court' => $court, 'venues' => $this->venueOptions()]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $court = Court::create($this->validated($request));
+
+        return redirect()->route('venues.show', $court->venue_id)->with('success', 'Lapangan berhasil ditambahkan.');
+    }
+
+    public function edit(Court $court): View
+    {
+        return view('courts.form', ['court' => $court, 'venues' => $this->venueOptions()]);
+    }
+
+    public function update(Request $request, Court $court): RedirectResponse
+    {
+        $court->update($this->validated($request, $court));
+
+        return redirect()->route('venues.show', $court->venue_id)->with('success', 'Lapangan berhasil diperbarui.');
+    }
+
+    public function destroy(Court $court): RedirectResponse
+    {
+        if ($court->bookings()->exists()) {
+            return back()->with('error', 'Lapangan ini punya riwayat booking. Ubah statusnya menjadi Nonaktif saja.');
+        }
+        $court->delete();
+
+        return redirect()->route('courts.index')->with('success', 'Lapangan berhasil dihapus.');
+    }
+
+    private function validated(Request $request, ?Court $court = null): array
+    {
+        return $request->validate([
+            'venue_id' => ['required', Rule::exists('venues', 'id')],
+            'name' => ['required', 'string', 'max:100', Rule::unique('courts')->where('venue_id', $request->venue_id)->ignore($court)],
+            'type' => ['required', Rule::in(['indoor', 'outdoor'])],
+            'price_per_hour' => ['required', 'numeric', 'min:1000', 'max:9999999999'],
+            'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
+        ]);
+    }
+
+    private function venueOptions()
+    {
+        return Venue::orderBy('name')->pluck('name', 'id');
     }
 }

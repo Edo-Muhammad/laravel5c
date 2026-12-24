@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Schedule;
 use App\Models\Court;
+use App\Models\Schedule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Schedule> */

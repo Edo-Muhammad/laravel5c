@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\Review;
 use App\Models\Venue;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -19,5 +21,26 @@ class ReviewController extends Controller
         $venues = Venue::orderBy('name')->pluck('name', 'id');
 
         return view('reviews.index', compact('reviews', 'venues'));
+    }
+
+    public function store(Request $request, Booking $booking): RedirectResponse
+    {
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+        if ($booking->status !== 'completed' || $booking->review()->exists()) {
+            return back()->with('error', 'Ulasan hanya bisa diberikan satu kali setelah booking selesai.');
+        }
+        $booking->review()->create([...$data, 'user_id' => $booking->user_id]);
+
+        return back()->with('success', 'Terima kasih atas ulasannya.');
+    }
+
+    public function destroy(Review $review): RedirectResponse
+    {
+        $review->delete();
+
+        return back()->with('success', 'Ulasan dihapus.');
     }
 }

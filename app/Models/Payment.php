@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['booking_id', 'method', 'amount', 'status', 'paid_at'])]
+#[Fillable(['booking_id', 'method', 'amount', 'status', 'proof', 'paid_at'])]
 class Payment extends Model
 {
     use HasFactory;

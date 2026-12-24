@@ -13,7 +13,9 @@
                 <td>{{ $review->booking->court->venue->name }}</td>
                 <td><x-stars :rating="$review->rating" /></td>
                 <td>{{ $review->comment ?? '-' }}</td>
-                <td class="text-end"><a href="{{ route('bookings.show', $review->booking_id) }}" class="btn btn-sm btn-outline-primary">Booking</a></td>
+                <td class="text-end text-nowrap"><a href="{{ route('bookings.show', $review->booking_id) }}" class="btn btn-sm btn-outline-primary">Booking</a>
+                    <x-action :action="route('reviews.destroy', $review)" method="DELETE" confirm="Hapus ulasan ini?" class="btn-sm btn-outline-danger">Hapus</x-action>
+                </td>
             </tr>
         @endforeach
     </x-data-card>

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Venue;
 use App\Models\User;
+use App\Models\Venue;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Venue> */

@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Booking')
+@section('actions')
+    <a href="{{ route('bookings.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Booking Baru</a>
+@endsection
 @section('content')
     <x-data-card :rows="$bookings" :columns="['No', 'Jadwal main', 'Lapangan', 'Customer', 'Total', 'Status', 'Pembayaran', '']" search="Cari nama customer">
         <x-slot:filters>
