@@ -58,23 +58,103 @@ class BookingService
             if ($payment->status !== 'pending') {
                 throw new BookingException('Hanya pembayaran yang menunggu verifikasi yang bisa ditolak.');
             }
-            $this->cancel($payment->booking);
+            $this->cancel($payment->booking, reason: 'Pembayaran ditolak');
         });
     }
 
-    public function cancel(Booking $booking): void
+    /**
+     * Pembatalan oleh customer mengikuti kebijakan refund; oleh pengelola atau sistem dikembalikan penuh.
+     */
+    public function cancel(Booking $booking, ?User $by = null, ?string $reason = null): void
     {
-        DB::transaction(function () use ($booking) {
+        DB::transaction(function () use ($booking, $by, $reason) {
             $booking = Booking::with(['payment', 'schedule'])->lockForUpdate()->findOrFail($booking->id);
             if (! in_array($booking->status, ['pending', 'confirmed'], true)) {
                 throw new BookingException('Booking yang sudah selesai atau batal tidak bisa dibatalkan.');
             }
-            $booking->update(['status' => 'cancelled']);
-            $booking->payment?->update([
-                'status' => $booking->payment->status === 'paid' ? 'refunded' : 'failed',
-            ]);
-            $booking->schedule->update(['status' => 'available']);
+            $byCustomer = $by?->isCustomer() ?? false;
+            if ($byCustomer && $booking->startsAt()->isPast()) {
+                throw new BookingException('Booking yang sudah dimulai tidak bisa dibatalkan.');
+            }
+            $booking->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_reason' => $reason]);
+            if ($booking->payment?->status === 'paid') {
+                $refund = $byCustomer ? $this->refundAmount($booking) : (float) $booking->payment->amount;
+                $booking->payment->update(['refund_amount' => $refund, 'status' => $refund > 0 ? 'refunded' : 'paid']);
+            } else {
+                $booking->payment?->update(['status' => 'failed']);
+            }
+            $this->releaseSlot($booking->schedule);
         });
+    }
+
+    /** Persentase refund bila customer membatalkan sekarang. */
+    public function refundPercent(Booking $booking): int
+    {
+        foreach (config('courtside.refund_policy') as $hours => $percent) {
+            if (now()->addHours($hours)->lte($booking->startsAt())) {
+                return $percent;
+            }
+        }
+
+        return 0;
+    }
+
+    public function refundAmount(Booking $booking): float
+    {
+        return $booking->payment?->status === 'paid'
+            ? round((float) $booking->payment->amount * $this->refundPercent($booking) / 100)
+            : 0;
+    }
+
+    public function canReschedule(Booking $booking): bool
+    {
+        return in_array($booking->status, ['pending', 'confirmed'], true)
+            && $booking->rescheduled_at === null
+            && now()->addHours(config('courtside.reschedule_hours'))->lte($booking->startsAt());
+    }
+
+    public function reschedule(Booking $booking, Schedule $target): void
+    {
+        DB::transaction(function () use ($booking, $target) {
+            $booking = Booking::with(['court', 'schedule'])->lockForUpdate()->findOrFail($booking->id);
+            $slot = Schedule::with('court.venue')->lockForUpdate()->findOrFail($target->id);
+            if (! $this->canReschedule($booking)) {
+                throw new BookingException('Booking ini tidak bisa dipindah jadwalnya.');
+            }
+            if ($slot->court->venue_id !== $booking->court->venue_id || (float) $slot->price !== (float) $booking->total_price) {
+                throw new BookingException('Pilih slot dengan harga yang sama di venue yang sama.');
+            }
+            $this->ensureBookable($slot);
+
+            $old = $booking->schedule;
+            $slot->update(['status' => 'booked']);
+            $booking->update([
+                'schedule_id' => $slot->id,
+                'court_id' => $slot->court_id,
+                'booking_date' => $slot->date,
+                'start_time' => $slot->start_time,
+                'end_time' => $slot->end_time,
+                'rescheduled_at' => now(),
+            ]);
+            $this->releaseSlot($old);
+        });
+    }
+
+    public function checkIn(Booking $booking): void
+    {
+        if ($booking->status !== 'confirmed' || $booking->checked_in_at) {
+            throw new BookingException('Tiket ini belum terkonfirmasi atau sudah dipakai.');
+        }
+        $opens = $booking->startsAt()->subMinutes(config('courtside.checkin_minutes'));
+        if (now()->lt($opens) || $booking->endsAt()->isPast()) {
+            throw new BookingException('Check-in hanya bisa mulai '.$opens->format('d-m-Y H:i').' sampai jam main selesai.');
+        }
+        $booking->update(['checked_in_at' => now()]);
+    }
+
+    private function releaseSlot(Schedule $slot): void
+    {
+        $slot->update(['status' => 'available']);
     }
 
     public function complete(Booking $booking): void

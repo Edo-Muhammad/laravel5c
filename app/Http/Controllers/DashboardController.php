@@ -16,7 +16,8 @@ class DashboardController extends Controller
     public function __invoke(Request $request, DashboardStats $charts): View
     {
         $user = $request->user();
-        $paidThisMonth = Payment::visibleTo($user)->where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('amount');
+        $paidThisMonth = Payment::visibleTo($user)->received()->where('paid_at', '>=', now()->startOfMonth())
+            ->get()->sum(fn (Payment $payment) => $payment->netAmount());
         $waiting = Payment::visibleTo($user)->where('status', 'pending')->count();
 
         $stats = $user->isCustomer() ? [

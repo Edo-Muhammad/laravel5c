@@ -11,13 +11,29 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
-#[Fillable(['user_id', 'court_id', 'schedule_id', 'booking_date', 'start_time', 'end_time', 'total_price', 'status'])]
+#[Fillable(['code', 'checked_in_at', 'rescheduled_at', 'cancelled_at', 'cancel_reason', 'user_id', 'court_id', 'schedule_id', 'booking_date', 'start_time', 'end_time', 'total_price', 'status'])]
 class Booking extends Model
 {
     use HasFactory;
 
     protected $attributes = ['status' => 'pending'];
+
+    protected static function booted(): void
+    {
+        static::creating(fn (Booking $booking) => $booking->code ??= self::newCode());
+    }
+
+    /** Kode tiket acak tanpa huruf dan angka yang mirip (0/O, 1/I/L). */
+    public static function newCode(): string
+    {
+        do {
+            $code = collect(range(1, 8))->map(fn () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[random_int(0, 30)])->implode('');
+        } while (DB::table('bookings')->where('code', $code)->exists());
+
+        return $code;
+    }
 
     protected function casts(): array
     {
@@ -26,6 +42,9 @@ class Booking extends Model
             'start_time' => TimeOnly::class,
             'end_time' => TimeOnly::class,
             'total_price' => 'decimal:2',
+            'checked_in_at' => 'datetime',
+            'rescheduled_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

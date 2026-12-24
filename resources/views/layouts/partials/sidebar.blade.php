@@ -5,6 +5,7 @@
         ['Dashboard', 'dashboard', 'bi-speedometer', 'dashboard'],
         'TRANSAKSI',
         ['Booking', 'bookings.index', 'bi-calendar-check', 'bookings.*'],
+        $manager ? ['Check-in', 'checkin.index', 'bi-qr-code-scan', 'checkin.*'] : null,
         ['Pembayaran', 'payments.index', 'bi-credit-card', 'payments.*'],
         ['Ulasan', 'reviews.index', 'bi-star', 'reviews.*'],
         $manager ? 'DATA MASTER' : 'CARI LAPANGAN',

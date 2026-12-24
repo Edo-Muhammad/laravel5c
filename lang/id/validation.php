@@ -69,6 +69,7 @@ return [
         'price_per_hour' => 'harga per jam',
         'proof' => 'bukti pembayaran',
         'rating' => 'rating',
+        'reason' => 'alasan',
         'role' => 'peran',
         'schedule_id' => 'slot jadwal',
         'status' => 'status',

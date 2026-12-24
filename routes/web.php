@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\CourtController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploreController;
@@ -51,6 +52,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
         Route::patch('/payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm');
         Route::patch('/payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
+        Route::get('/checkin', [CheckInController::class, 'index'])->name('checkin.index');
+        Route::patch('/bookings/{booking}/check-in', [CheckInController::class, 'store'])->name('checkin.store');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/bookings', [ReportController::class, 'bookings'])->name('reports.bookings');
         Route::get('/reports/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
@@ -70,6 +73,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('venues', VenueController::class)->only(['index', 'show']);
     Route::resource('bookings', BookingController::class)->only(['index', 'show']);
     Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::get('/bookings/{booking}/ticket', [BookingController::class, 'ticket'])->name('bookings.ticket');
+    Route::get('/bookings/{booking}/reschedule', [BookingController::class, 'editSchedule'])->name('bookings.reschedule');
+    Route::post('/bookings/{booking}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule.store');
     Route::get('/bookings/{booking}/invoice', [ReportController::class, 'invoice'])->name('bookings.invoice');
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');

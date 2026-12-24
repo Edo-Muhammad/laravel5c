@@ -25,7 +25,7 @@ class SyncBookings extends Command
                 ? $booking->endsAt()->isPast()
                 : $booking->payment?->proof === null && $booking->created_at->lte(now()->subHours(self::PAYMENT_HOURS));
             if ($expired) {
-                $service->cancel($booking);
+                $service->cancel($booking, reason: 'Batas waktu pembayaran habis');
                 $cancelled++;
             }
         }

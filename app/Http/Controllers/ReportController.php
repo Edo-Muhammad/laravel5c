@@ -36,11 +36,11 @@ class ReportController extends Controller
     {
         [$from, $to, $venue] = $this->period($request);
         $rows = Payment::visibleTo($request->user())->with('booking.court.venue')
-            ->where('status', 'paid')->whereBetween('paid_at', [$from->startOfDay(), $to->endOfDay()])
+            ->received()->whereBetween('paid_at', [$from->startOfDay(), $to->endOfDay()])
             ->get()
             ->groupBy(fn (Payment $payment) => $payment->booking->court->venue->name)
             ->when($venue, fn ($groups) => $groups->only($venue->name))
-            ->map(fn ($payments) => ['count' => $payments->count(), 'total' => $payments->sum('amount')])
+            ->map(fn ($payments) => ['count' => $payments->count(), 'total' => $payments->sum(fn (Payment $payment) => $payment->netAmount())])
             ->sortByDesc('total');
 
         return Pdf::inline('pdf.revenue', compact('rows', 'from', 'to', 'venue'), 'laporan-pendapatan.pdf');

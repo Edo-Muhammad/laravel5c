@@ -15,9 +15,9 @@ class DashboardStats
     public function monthlyRevenue(User $user): Collection
     {
         $start = now()->startOfMonth()->subMonths(5);
-        $totals = Payment::visibleTo($user)->where('status', 'paid')->where('paid_at', '>=', $start)
+        $totals = Payment::visibleTo($user)->received()->where('paid_at', '>=', $start)
             ->get()->groupBy(fn (Payment $payment) => $payment->paid_at->format('Y-m'))
-            ->map(fn ($payments) => (float) $payments->sum('amount'));
+            ->map(fn ($payments) => (float) $payments->sum(fn (Payment $payment) => $payment->netAmount()));
 
         return collect(range(0, 5))->mapWithKeys(function (int $i) use ($start, $totals) {
             $month = $start->copy()->addMonths($i);
