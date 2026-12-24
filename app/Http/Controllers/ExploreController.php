@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Facility;
 use App\Models\Review;
 use App\Models\Venue;
 use Carbon\CarbonImmutable;
@@ -21,13 +22,16 @@ class ExploreController extends Controller
         $venues = Venue::where('status', 'active')
             ->when($request->q, fn ($query, $q) => $query->whereAny(['name', 'address'], 'like', "%$q%"))
             ->when($request->city, fn ($query, $city) => $query->where('city', $city))
+            ->when((int) $request->facility, fn ($query, $id) => $query->whereHas('facilities', fn ($q) => $q->where('facilities.id', $id)))
             ->whereHas('courts', $courts)
+            ->with(['facilities', 'photos'])
             ->with(['courts' => fn ($query) => $courts($query)->withCount(['schedules as free_count' => $free])])
             ->orderBy('name')->paginate(9)->withQueryString();
 
         return view('explore.index', [
             'venues' => $venues,
             'date' => $date,
+            'facilities' => Facility::orderBy('name')->pluck('name', 'id'),
             'cities' => Venue::where('status', 'active')->orderBy('city')->pluck('city', 'city'),
         ]);
     }
@@ -40,7 +44,7 @@ class ExploreController extends Controller
             ->with(['schedules' => fn ($query) => $query->where('date', $date->toDateString())->orderBy('start_time')])->get();
 
         return view('explore.show', [
-            'venue' => $venue,
+            'venue' => $venue->load(['facilities', 'photos']),
             'date' => $date,
             'courts' => $courts,
             'hours' => $courts->flatMap->schedules->pluck('start_time')->unique()->sort()->values(),

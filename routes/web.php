@@ -5,13 +5,16 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CourtController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploreController;
+use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PricingRuleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VenueController;
+use App\Http\Controllers\VenuePhotoController;
 use Illuminate\Support\Facades\Route;
 
 // Publik
@@ -36,6 +39,13 @@ Route::middleware('auth')->group(function () {
     // Pengelola venue
     Route::middleware('role:admin,owner')->group(function () {
         Route::resource('venues', VenueController::class)->except(['index', 'show']);
+        Route::post('/venues/{venue}/photos', [VenuePhotoController::class, 'store'])->name('photos.store');
+        Route::patch('/photos/{photo}/cover', [VenuePhotoController::class, 'cover'])->name('photos.cover');
+        Route::delete('/photos/{photo}', [VenuePhotoController::class, 'destroy'])->name('photos.destroy');
+        Route::get('/venues/{venue}/pricing', [PricingRuleController::class, 'index'])->name('pricing.index');
+        Route::post('/venues/{venue}/pricing', [PricingRuleController::class, 'store'])->name('pricing.store');
+        Route::post('/venues/{venue}/pricing/apply', [PricingRuleController::class, 'apply'])->name('pricing.apply');
+        Route::delete('/pricing/{pricingRule}', [PricingRuleController::class, 'destroy'])->name('pricing.destroy');
         Route::resource('courts', CourtController::class)->except('show');
         Route::resource('schedules', ScheduleController::class)->except('show');
         Route::patch('/bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
@@ -53,6 +63,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:admin')->group(function () {
+        Route::resource('facilities', FacilityController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('users', UserController::class)->except('show');
     });
 

@@ -7,6 +7,14 @@
         {{ $venue->address }}, {{ $venue->city }} &middot; Buka {{ $venue->open_time }}–{{ $venue->close_time }}
         @if ($rating) &middot; <x-stars :rating="$rating" /> {{ number_format($rating, 1, ',') }} @endif
     </p>
+    @if ($venue->facilities->isNotEmpty()) <p><x-facilities :venue="$venue" /></p> @endif
+    @if ($venue->photos->isNotEmpty())
+        <div class="row g-2 mb-4">
+            @foreach ($venue->photos as $photo)
+                <div class="col-6 col-md-4"><img src="{{ $photo->url() }}" alt="Foto {{ $venue->name }}" class="img-fluid rounded" style="aspect-ratio: 4/3; object-fit: cover; width: 100%"></div>
+            @endforeach
+        </div>
+    @endif
     <div class="card mb-4">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h2 class="card-title">{{ Format::date($date, 'l, d F Y') }}</h2>

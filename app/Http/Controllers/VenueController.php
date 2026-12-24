@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Facility;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -27,19 +29,21 @@ class VenueController extends Controller
     public function show(Venue $venue): View
     {
         Gate::authorize('view', $venue);
-        $venue->load(['owner', 'courts']);
+        $venue->load(['owner', 'courts', 'facilities', 'photos']);
 
         return view('venues.show', ['venue' => $venue, 'rating' => $venue->averageRating()]);
     }
 
     public function create(): View
     {
-        return view('venues.form', ['venue' => new Venue(['status' => 'pending']), 'owners' => $this->ownerOptions()]);
+        return view('venues.form', ['venue' => new Venue(['status' => 'pending']), 'owners' => $this->ownerOptions(), 'facilities' => Facility::orderBy('name')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $facilities = $this->facilities($request);
         $venue = Venue::create($this->validated($request, new Venue(['status' => 'pending'])));
+        $venue->facilities()->sync($facilities);
 
         return redirect()->route('venues.show', $venue)->with('success', 'Venue berhasil ditambahkan.');
     }
@@ -48,13 +52,15 @@ class VenueController extends Controller
     {
         Gate::authorize('manage', $venue);
 
-        return view('venues.form', ['venue' => $venue, 'owners' => $this->ownerOptions()]);
+        return view('venues.form', ['venue' => $venue, 'owners' => $this->ownerOptions(), 'facilities' => Facility::orderBy('name')->get()]);
     }
 
     public function update(Request $request, Venue $venue): RedirectResponse
     {
         Gate::authorize('manage', $venue);
+        $facilities = $this->facilities($request);
         $venue->update($this->validated($request, $venue));
+        $venue->facilities()->sync($facilities);
 
         return redirect()->route('venues.show', $venue)->with('success', 'Venue berhasil diperbarui.');
     }
@@ -65,7 +71,9 @@ class VenueController extends Controller
         if ($venue->bookings()->exists()) {
             return back()->with('error', 'Venue ini punya riwayat booking. Ubah statusnya menjadi Nonaktif saja.');
         }
+        $photos = $venue->photos()->pluck('path')->all();
         $venue->delete();
+        Storage::disk('public')->delete($photos);
 
         return redirect()->route('venues.index')->with('success', 'Venue berhasil dihapus.');
     }
@@ -102,6 +110,15 @@ class VenueController extends Controller
             $venue->status === 'pending' => ['pending'],
             default => ['active', 'inactive'],
         };
+    }
+
+    /** @return list<int> */
+    private function facilities(Request $request): array
+    {
+        return $request->validate([
+            'facilities' => ['nullable', 'array'],
+            'facilities.*' => ['integer', Rule::exists('facilities', 'id')],
+        ])['facilities'] ?? [];
     }
 
     private function ownerOptions()

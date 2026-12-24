@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Booking;
 use App\Models\Court;
+use App\Models\Facility;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Venue;
@@ -45,6 +46,18 @@ class PadelSeeder extends Seeder
             $venue1->courts()->create(['name' => 'Court B', 'type' => 'indoor', 'price_per_hour' => 160000, 'status' => 'available']),
             $venue2->courts()->create(['name' => 'Court 1', 'type' => 'outdoor', 'price_per_hour' => 120000, 'status' => 'available']),
         ]);
+
+        $facility = fn (string $name, string $icon) => Facility::create(compact('name', 'icon'))->id;
+        $parking = $facility('Parkir luas', 'bi-p-square');
+        $shower = $facility('Shower', 'bi-droplet');
+        $canteen = $facility('Kantin', 'bi-cup-hot');
+        $rental = $facility('Sewa raket', 'bi-bag');
+        $prayer = $facility('Mushola', 'bi-moon-stars');
+        $venue1->facilities()->attach([$parking, $shower, $canteen, $rental]);
+        $venue2->facilities()->attach([$parking, $canteen, $prayer]);
+        $venue1->pricingRules()->create(['name' => 'Jam sibuk malam', 'days' => 'weekday', 'start_time' => '18:00', 'end_time' => '22:00', 'percent' => 25]);
+        $venue1->pricingRules()->create(['name' => 'Akhir pekan', 'days' => 'weekend', 'start_time' => '08:00', 'end_time' => '22:00', 'percent' => 20]);
+        $venue2->pricingRules()->create(['name' => 'Diskon siang', 'days' => 'weekday', 'start_time' => '11:00', 'end_time' => '15:00', 'percent' => -20]);
 
         $this->seedHistory($courts, $customers);
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Court;
+use App\Models\PricingRule;
 use App\Models\Schedule;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -46,8 +47,31 @@ class ScheduleGenerator
         return $created;
     }
 
+    /**
+     * Hitung ulang harga slot kosong mendatang. Slot yang sudah dipesan tidak berubah.
+     *
+     * @return int jumlah slot yang harganya berubah
+     */
+    public function reprice(Court $court): int
+    {
+        $changed = 0;
+        foreach ($court->schedules()->where('status', 'available')->where('date', '>=', today()->toDateString())->get() as $slot) {
+            $price = $this->priceFor($court, $slot->date, $slot->start_time);
+            if ((float) $slot->price !== $price) {
+                $changed += Schedule::whereKey($slot->id)->where('status', 'available')->update(['price' => $price]);
+            }
+        }
+
+        return $changed;
+    }
+
     protected function priceFor(Court $court, CarbonImmutable $date, string $start): float
     {
-        return (float) $court->price_per_hour;
+        $percent = $court->venue->pricingRules
+            ->filter(fn (PricingRule $rule) => $rule->matches($date, $start))->sum('percent');
+        $price = (float) $court->price_per_hour * max(10, 100 + $percent) / 100;
+
+        // Bulatkan ke Rp 1.000 terdekat.
+        return max(1000, round($price / 1000) * 1000);
     }
 }
