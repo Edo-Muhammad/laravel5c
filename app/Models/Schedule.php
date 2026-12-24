@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -46,6 +47,12 @@ class Schedule extends Model
     public function activeBooking(): HasOne
     {
         return $this->hasOne(Booking::class)->where('status', '!=', 'cancelled');
+    }
+
+    /** Customer yang ingin diberi tahu bila slot ini kosong lagi. */
+    public function waitingUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'waitlists')->withTimestamps();
     }
 
     /** Slot kosong pada tanggal itu yang jam mulainya belum lewat. */

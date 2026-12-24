@@ -7,6 +7,7 @@ use App\Models\Review;
 use App\Models\Venue;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /** Halaman publik: bisa dibuka tanpa login. */
@@ -22,6 +23,7 @@ class ExploreController extends Controller
         $venues = Venue::where('status', 'active')
             ->when($request->q, fn ($query, $q) => $query->whereAny(['name', 'address'], 'like', "%$q%"))
             ->when($request->city, fn ($query, $city) => $query->where('city', $city))
+            ->when($request->boolean('favorite') && $request->user(), fn ($query) => $query->whereIn('id', $request->user()->favorites()->select('venues.id')))
             ->when((int) $request->facility, fn ($query, $id) => $query->whereHas('facilities', fn ($q) => $q->where('facilities.id', $id)))
             ->whereHas('courts', $courts)
             ->with(['facilities', 'photos'])
@@ -30,6 +32,7 @@ class ExploreController extends Controller
 
         return view('explore.index', [
             'venues' => $venues,
+            'favorites' => $request->user()?->favorites()->pluck('venues.id') ?? collect(),
             'date' => $date,
             'facilities' => Facility::orderBy('name')->pluck('name', 'id'),
             'cities' => Venue::where('status', 'active')->orderBy('city')->pluck('city', 'city'),
@@ -47,6 +50,8 @@ class ExploreController extends Controller
             'venue' => $venue->load(['facilities', 'photos']),
             'date' => $date,
             'courts' => $courts,
+            'isFavorite' => (bool) $request->user()?->favorites()->whereKey($venue->id)->exists(),
+            'waiting' => $request->user() ? DB::table('waitlists')->where('user_id', $request->user()->id)->pluck('schedule_id') : collect(),
             'hours' => $courts->flatMap->schedules->pluck('start_time')->unique()->sort()->values(),
             'rating' => $venue->averageRating(),
             'reviews' => Review::with('user')->whereHas('booking.court', fn ($q) => $q->where('venue_id', $venue->id))->latest('id')->limit(5)->get(),

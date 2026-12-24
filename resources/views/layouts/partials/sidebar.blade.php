@@ -10,6 +10,7 @@
         ['Ulasan', 'reviews.index', 'bi-star', 'reviews.*'],
         $manager ? 'DATA MASTER' : 'CARI LAPANGAN',
         $manager ? ['Venue', 'venues.index', 'bi-building', 'venues.*'] : ['Cari lapangan', 'explore.index', 'bi-search', 'explore.*'],
+        ['Main Bareng', 'matches.index', 'bi-people-fill', 'matches.*'],
         $manager ? ['Lapangan', 'courts.index', 'bi-grid-1x2', 'courts.*'] : null,
         $manager ? ['Jadwal', 'schedules.index', 'bi-clock', 'schedules.*'] : null,
         $manager ? 'PENGELOLAAN' : null,

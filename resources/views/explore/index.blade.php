@@ -8,6 +8,7 @@
             <x-filter-select name="city" :options="$cities" all="Semua kota" />
             <x-filter-select name="type" :options="Format::options(['indoor', 'outdoor'])" all="Semua jenis" />
             <x-filter-select name="facility" :options="$facilities" all="Semua fasilitas" />
+            @if (auth()->user()?->isCustomer()) <x-filter-select name="favorite" :options="[1 => 'Favorit saya']" all="Semua venue" /> @endif
             <div class="col-6 col-md-auto"><input type="date" name="date" value="{{ $date->toDateString() }}" min="{{ today()->toDateString() }}" class="form-control" aria-label="Tanggal main"></div>
             <div class="col-6 col-md-auto"><button class="btn btn-primary w-100"><i class="bi bi-search"></i> Cari</button></div>
         </div>
@@ -24,7 +25,7 @@
                         <img src="{{ $cover->url() }}" alt="Foto {{ $venue->name }}" class="card-img-top" style="aspect-ratio: 16/9; object-fit: cover">
                     @endif
                     <div class="card-body">
-                        <h2 class="fs-5 mb-1">{{ $venue->name }}</h2>
+                        <h2 class="fs-5 mb-1">{{ $venue->name }} @if ($favorites->contains($venue->id)) <i class="bi bi-heart-fill text-danger fs-6" role="img" aria-label="Favorit"></i> @endif</h2>
                         <p class="text-body-secondary mb-2"><i class="bi bi-geo-alt"></i> {{ $venue->address }}, {{ $venue->city }}</p>
                         <p class="mb-2">
                             @if ($rating) <x-stars :rating="$rating" /> {{ number_format($rating, 1, ',') }} @else <span class="text-body-secondary">Belum ada ulasan</span> @endif

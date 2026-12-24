@@ -7,7 +7,10 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Schedule;
 use App\Models\User;
+use App\Notifications\CourtsideNotice;
+use App\Support\Format;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Satu-satunya tempat yang mengubah status booking, slot, dan pembayaran,
@@ -51,6 +54,7 @@ class BookingService
             }
             $payment->update(['status' => 'paid', 'paid_at' => now()]);
             $payment->booking->update(['status' => 'confirmed']);
+            $payment->booking->user->notify(new CourtsideNotice("Pembayaran booking #$payment->booking_id disetujui. E-ticket sudah siap.", "/bookings/$payment->booking_id"));
         });
     }
 
@@ -87,6 +91,10 @@ class BookingService
             } else {
                 $booking->payment?->update(['status' => 'failed']);
             }
+            if ($by?->id !== $booking->user_id) {
+                $booking->user->notify(new CourtsideNotice("Booking #$booking->id dibatalkan".($reason ? ": $reason." : '.'), "/bookings/$booking->id"));
+            }
+            $this->notifyPlayers($booking, 'dibatalkan karena booking lapangannya batal');
             $this->releaseSlot($booking->schedule);
         });
     }
@@ -140,6 +148,7 @@ class BookingService
                 'end_time' => $slot->end_time,
                 'rescheduled_at' => now(),
             ]);
+            $this->notifyPlayers($booking, 'pindah ke '.Format::date($booking->booking_date, 'd M Y').' '.$booking->start_time);
             $this->releaseSlot($old);
         });
     }
@@ -156,9 +165,27 @@ class BookingService
         $booking->update(['checked_in_at' => now()]);
     }
 
+    private function notifyPlayers(Booking $booking, string $change): void
+    {
+        if ($match = $booking->openMatch) {
+            Notification::send($match->players, new CourtsideNotice("Main bareng yang Anda ikuti $change.", "/matches/$match->id"));
+        }
+    }
+
     private function releaseSlot(Schedule $slot): void
     {
         $slot->update(['status' => 'available']);
+        if ($slot->startsAt()->isPast()) {
+            return;
+        }
+        // Siapa cepat dia dapat: semua yang menunggu diberi tahu, lalu daftarnya dikosongkan.
+        $venue = $slot->court->venue;
+        $when = Format::date($slot->date, 'd M Y').' '.$slot->start_time;
+        Notification::send($slot->waitingUsers, new CourtsideNotice(
+            "Slot $venue->name {$slot->court->name}, $when kosong lagi.",
+            "/explore/$venue->id?date=".$slot->date->toDateString(),
+        ));
+        $slot->waitingUsers()->detach();
     }
 
     public function complete(Booking $booking): void

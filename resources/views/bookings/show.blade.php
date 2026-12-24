@@ -91,6 +91,20 @@
                     </div>
                 </div>
             @endif
+            @if ($booking->openMatch)
+                <a href="{{ route('matches.show', $booking->openMatch) }}" class="btn btn-outline-primary mb-3"><i class="bi bi-people-fill"></i> Lihat main bareng</a>
+            @elseif ($booking->status === 'confirmed' && $booking->startsAt()->isFuture() && auth()->user()->isCustomer())
+                <form method="POST" action="{{ route('matches.store', $booking) }}" class="card mb-3">
+                    @csrf
+                    <div class="card-header"><h2 class="card-title">Cari teman main</h2></div>
+                    <div class="card-body">
+                        <x-field name="level" label="Level permainan" type="select" :options="Format::options(\App\Http\Controllers\MatchController::LEVELS)" />
+                        <x-field name="seats" label="Butuh berapa pemain" type="select" :options="[1 => '1 orang', 2 => '2 orang', 3 => '3 orang']" />
+                        <x-field name="note" label="Catatan (opsional)" maxlength="255" />
+                        <button class="btn btn-primary">Buka main bareng</button>
+                    </div>
+                </form>
+            @endif
             @if ($booking->review)
                 <div class="card mb-3">
                     <div class="card-header"><h2 class="card-title">Ulasan</h2></div>

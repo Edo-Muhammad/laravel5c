@@ -6,6 +6,13 @@
             </li>
         </ul>
         <ul class="navbar-nav ms-auto">
+            @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
+            <li class="nav-item">
+                <a class="nav-link" href="{{ route('notifications.index') }}" aria-label="Notifikasi, {{ $unread }} belum dibaca">
+                    <i class="bi bi-bell"></i>
+                    @if ($unread) <span class="navbar-badge badge text-bg-danger">{{ $unread }}</span> @endif
+                </a>
+            </li>
             <li class="nav-item dropdown">
                 <a class="nav-link" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ganti tema">
                     <i class="bi bi-circle-half"></i>

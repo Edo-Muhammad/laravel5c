@@ -68,6 +68,11 @@ class Booking extends Model
         return $this->hasOne(Payment::class);
     }
 
+    public function openMatch(): HasOne
+    {
+        return $this->hasOne(OpenMatch::class);
+    }
+
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);

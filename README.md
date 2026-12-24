@@ -7,13 +7,54 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-# Laravel 5D
+# Padel Courtside
+
+Marketplace untuk mencari dan memesan lapangan padel dari banyak venue. Dibangun dengan Laravel 13 dan AdminLTE 4.
 
 ## Student Information
 
 - Nama: Muhammad Ridho Aqsha
 - NPM: 2410010430
 - Kelas: TI Reguler 5C
+
+## Fitur
+
+- **Publik:** cari venue menurut kota, jenis lapangan, fasilitas, dan tanggal; lihat kalender slot.
+- **Customer:** booking, unggah bukti bayar, e-ticket QR, pindah jadwal, refund, ulasan, favorit, daftar tunggu, main bareng.
+- **Owner:** kelola venue, lapangan, jadwal, foto, dan harga jam sibuk; verifikasi pembayaran; check-in; laporan PDF dan CSV; pencairan saldo.
+- **Admin:** verifikasi venue, kelola pengguna dan fasilitas, komisi, proses pencairan.
+
+## Menjalankan
+
+Butuh PHP 8.3 atau lebih baru dan Composer.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+php artisan migrate --seed
+php artisan serve
+```
+
+Tugas otomatis (batas waktu bayar, jadwal harian): `php artisan schedule:work`. Pengujian: `php artisan test`.
+
+Akun demo (password `password`): `admin@padelcourtside.test`, `yeori@padelcourtside.test` (owner), `customer@padelcourtside.test`.
+
+## Progress
+
+| Assignment | Laporan |
+|---|---|
+| 2 | [P01 Database design](docs/progress/P01-database-design.md) |
+| 3 | [P02 Migrations, models, seeders](docs/progress/P02-application.md) |
+| 4 | [P03 UI](docs/progress/P03-ui.md) |
+| 5 | [P04 CRUD](docs/progress/P04-crud.md) |
+| 6 | [P05 Login, PDF, scheduler](docs/progress/P05-auth-reports-scheduler.md) |
+| 7 | [P06 Kalender dan grafik](docs/progress/P06-calendar-and-charts.md) |
+| 8 | [P07 Fasilitas dan harga](docs/progress/P07-facilities-and-pricing.md) |
+| 9 | [P08 Tiket dan reschedule](docs/progress/P08-tickets-and-reschedule.md) |
+| 10 | [P09 Komisi dan pencairan](docs/progress/P09-commission-and-payouts.md) |
+| 11 | [P10 Main bareng dan daftar tunggu](docs/progress/P10-open-match-and-waitlist.md) |
 
 ## About Laravel
 

@@ -4,11 +4,14 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\CourtController;
+use App\Http\Controllers\CustomerListController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\MatchController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PricingRuleController;
 use App\Http\Controllers\ProfileController;
@@ -72,11 +75,25 @@ Route::middleware('auth')->group(function () {
         Route::post('/bookings/{booking}/review', [ReviewController::class, 'store'])->name('reviews.store');
     });
 
+    Route::middleware('role:customer')->group(function () {
+        Route::post('/venues/{venue}/favorite', [CustomerListController::class, 'favorite'])->name('favorites.toggle');
+        Route::post('/schedules/{schedule}/waitlist', [CustomerListController::class, 'waitlist'])->name('waitlist.toggle');
+        Route::post('/bookings/{booking}/match', [MatchController::class, 'store'])->name('matches.store');
+        Route::post('/matches/{match}/join', [MatchController::class, 'join'])->name('matches.join');
+        Route::delete('/matches/{match}/leave', [MatchController::class, 'leave'])->name('matches.leave');
+        Route::patch('/matches/{match}/toggle', [MatchController::class, 'toggle'])->name('matches.toggle');
+    });
+
     Route::middleware('role:admin')->group(function () {
         Route::resource('facilities', FacilityController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('users', UserController::class)->except('show');
     });
 
+    Route::get('/matches', [MatchController::class, 'index'])->name('matches.index');
+    Route::get('/matches/{match}', [MatchController::class, 'show'])->name('matches.show');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::get('/notifications/{id}', [NotificationController::class, 'open'])->name('notifications.open');
     Route::resource('venues', VenueController::class)->only(['index', 'show']);
     Route::resource('bookings', BookingController::class)->only(['index', 'show']);
     Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');

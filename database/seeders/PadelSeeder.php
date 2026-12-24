@@ -10,13 +10,14 @@ use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\BookingService;
+use App\Services\MatchService;
 use App\Services\ScheduleGenerator;
 use Illuminate\Database\Seeder;
 
 /** Data awal sesuai bagian 6 dokumen P01, ditambah riwayat enam bulan. */
 class PadelSeeder extends Seeder
 {
-    public function run(ScheduleGenerator $generator, BookingService $bookings): void
+    public function run(ScheduleGenerator $generator, BookingService $bookings, MatchService $matches): void
     {
         $user = fn (string $name, string $email, string $role, string $phone) => User::factory()->create([
             'name' => $name, 'email' => $email.'@padelcourtside.test', 'role' => $role, 'phone' => $phone,
@@ -77,6 +78,8 @@ class PadelSeeder extends Seeder
         $bookings->create($customers[0], $slot($courts[0], 1, '19:00:00'), 'transfer');
         $confirmed = $bookings->create($customers[1], $slot($courts[2], 2, '16:00:00'), 'qris');
         $bookings->confirmPayment($confirmed->payment);
+        $matches->open($confirmed->fresh(), ['level' => 'beginner', 'seats' => 3, 'note' => 'Santai saja, raket bisa pinjam.']);
+        $customers[0]->favorites()->attach($venue1);
     }
 
     private function seedHistory($courts, $customers): void

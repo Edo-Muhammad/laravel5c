@@ -7,6 +7,9 @@
         {{ $venue->address }}, {{ $venue->city }} &middot; Buka {{ $venue->open_time }}–{{ $venue->close_time }}
         @if ($rating) &middot; <x-stars :rating="$rating" /> {{ number_format($rating, 1, ',') }} @endif
     </p>
+    @if (auth()->user()?->isCustomer())
+        <p><x-action :action="route('favorites.toggle', $venue)" method="POST" class="btn-sm btn-outline-danger"><i class="bi {{ $isFavorite ? 'bi-heart-fill' : 'bi-heart' }}"></i> {{ $isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit' }}</x-action></p>
+    @endif
     @if ($venue->facilities->isNotEmpty()) <p><x-facilities :venue="$venue" /></p> @endif
     @if ($venue->photos->isNotEmpty())
         <div class="row g-2 mb-4">
@@ -50,6 +53,9 @@
                                             -
                                         @elseif (! $slot->isBookable())
                                             <span class="text-body-secondary">{{ $slot->status === 'available' ? 'Lewat' : 'Terisi' }}</span>
+                                            @if ($slot->status === 'booked' && $slot->startsAt()->isFuture() && auth()->user()?->isCustomer())
+                                                <x-action :action="route('waitlist.toggle', $slot)" method="POST" class="btn-sm btn-link">{{ $waiting->contains($slot->id) ? 'Batal menunggu' : 'Kabari bila kosong' }}</x-action>
+                                            @endif
                                         @elseif (auth()->user()?->isOwner())
                                             {{ Format::rupiah($slot->price) }}
                                         @else
