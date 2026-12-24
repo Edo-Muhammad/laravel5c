@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Review;
+use App\Models\Venue;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** Halaman publik: bisa dibuka tanpa login. */
+class ExploreController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $date = $this->date($request);
+        $free = fn ($query) => $query->bookableOn($date);
+        $type = in_array($request->type, ['indoor', 'outdoor'], true) ? $request->type : null;
+        $courts = fn ($query) => $query->where('status', 'available')->when($type, fn ($q) => $q->where('type', $type));
+
+        $venues = Venue::where('status', 'active')
+            ->when($request->q, fn ($query, $q) => $query->whereAny(['name', 'address'], 'like', "%$q%"))
+            ->when($request->city, fn ($query, $city) => $query->where('city', $city))
+            ->whereHas('courts', $courts)
+            ->with(['courts' => fn ($query) => $courts($query)->withCount(['schedules as free_count' => $free])])
+            ->orderBy('name')->paginate(9)->withQueryString();
+
+        return view('explore.index', [
+            'venues' => $venues,
+            'date' => $date,
+            'cities' => Venue::where('status', 'active')->orderBy('city')->pluck('city', 'city'),
+        ]);
+    }
+
+    public function show(Request $request, Venue $venue): View
+    {
+        abort_unless($venue->status === 'active', 404);
+        $date = $this->date($request);
+        $courts = $venue->courts()->where('status', 'available')->orderBy('name')
+            ->with(['schedules' => fn ($query) => $query->where('date', $date->toDateString())->orderBy('start_time')])->get();
+
+        return view('explore.show', [
+            'venue' => $venue,
+            'date' => $date,
+            'courts' => $courts,
+            'hours' => $courts->flatMap->schedules->pluck('start_time')->unique()->sort()->values(),
+            'rating' => $venue->averageRating(),
+            'reviews' => Review::with('user')->whereHas('booking.court', fn ($q) => $q->where('venue_id', $venue->id))->latest('id')->limit(5)->get(),
+        ]);
+    }
+
+    /** Tanggal lampau atau tidak valid diganti hari ini. */
+    private function date(Request $request): CarbonImmutable
+    {
+        $date = rescue(fn () => $request->date('date')?->toImmutable()->startOfDay(), report: false);
+
+        return $date && $date->gte(today()) ? $date : CarbonImmutable::today();
+    }
+}

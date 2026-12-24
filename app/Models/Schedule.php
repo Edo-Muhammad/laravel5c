@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\DateOnly;
 use App\Casts\TimeOnly;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +46,18 @@ class Schedule extends Model
     public function activeBooking(): HasOne
     {
         return $this->hasOne(Booking::class)->where('status', '!=', 'cancelled');
+    }
+
+    /** Slot kosong pada tanggal itu yang jam mulainya belum lewat. */
+    public function scopeBookableOn(Builder $query, CarbonInterface $date): void
+    {
+        $query->where('status', 'available')->where('date', $date->toDateString())
+            ->when($date->isToday(), fn ($q) => $q->where('start_time', '>', now()->format('H:i:s')));
+    }
+
+    public function isBookable(): bool
+    {
+        return $this->status === 'available' && $this->startsAt()->isFuture();
     }
 
     public function startsAt(): CarbonImmutable

@@ -27,7 +27,7 @@
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     @forelse ($slots as $slot)
                         <div>
-                            <input type="radio" class="btn-check" name="schedule_id" id="slot{{ $slot->id }}" value="{{ $slot->id }}" @checked(old('schedule_id') == $slot->id)>
+                            <input type="radio" class="btn-check" name="schedule_id" id="slot{{ $slot->id }}" value="{{ $slot->id }}" @checked(old('schedule_id', request('schedule_id')) == $slot->id)>
                             <label class="btn btn-outline-primary" for="slot{{ $slot->id }}">{{ $slot->start_time }}–{{ $slot->end_time }}<br><small>{{ Format::rupiah($slot->price) }}</small></label>
                         </div>
                     @empty

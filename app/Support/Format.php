@@ -39,6 +39,16 @@ class Format
         return ($value < 0 ? '-' : '').'Rp '.number_format(abs($value), 0, ',', '.');
     }
 
+    /** Untuk label grafik: 1.250.000 menjadi "1,3 jt". */
+    public static function compactRupiah(float $value): string
+    {
+        return match (true) {
+            $value >= 1_000_000 => str_replace(',0', '', number_format($value / 1_000_000, 1, ',', '.')).' jt',
+            $value >= 1_000 => number_format($value / 1_000, 0, ',', '.').' rb',
+            default => number_format($value, 0, ',', '.'),
+        };
+    }
+
     public static function date(?CarbonInterface $date, string $format = 'D, d M Y'): string
     {
         return $date?->locale('id')->translatedFormat($format) ?? '-';

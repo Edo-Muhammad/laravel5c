@@ -6,13 +6,14 @@ use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Payment;
 use App\Models\Venue;
+use App\Services\DashboardStats;
 use App\Support\Format;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, DashboardStats $charts): View
     {
         $user = $request->user();
         $paidThisMonth = Payment::visibleTo($user)->where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('amount');
@@ -36,6 +37,14 @@ class DashboardController extends Controller
             ->orderBy('booking_date')->orderBy('start_time')
             ->limit(8)->get();
 
-        return view('dashboard', compact('stats', 'upcoming'));
+        return view('dashboard', [
+            'stats' => $stats,
+            'upcoming' => $upcoming,
+            'charts' => $user->isCustomer() ? null : [
+                'revenue' => $charts->monthlyRevenue($user),
+                'hours' => $charts->busiestHours($user),
+                'courts' => $charts->topCourts($user),
+            ],
+        ]);
     }
 }

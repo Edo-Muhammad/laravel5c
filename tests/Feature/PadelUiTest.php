@@ -22,7 +22,6 @@ class PadelUiTest extends TestCase
 
     public function test_every_page_renders(): void
     {
-        $this->get('/')->assertRedirect('/dashboard');
         foreach (['dashboard', 'venues', 'courts', 'schedules', 'bookings', 'payments', 'reviews'] as $page) {
             $this->get("/$page")->assertOk()->assertSee('Padel Courtside');
         }

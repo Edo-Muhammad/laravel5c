@@ -8,7 +8,7 @@
         ['Pembayaran', 'payments.index', 'bi-credit-card', 'payments.*'],
         ['Ulasan', 'reviews.index', 'bi-star', 'reviews.*'],
         $manager ? 'DATA MASTER' : 'CARI LAPANGAN',
-        ['Venue', 'venues.index', 'bi-building', 'venues.*'],
+        $manager ? ['Venue', 'venues.index', 'bi-building', 'venues.*'] : ['Cari lapangan', 'explore.index', 'bi-search', 'explore.*'],
         $manager ? ['Lapangan', 'courts.index', 'bi-grid-1x2', 'courts.*'] : null,
         $manager ? ['Jadwal', 'schedules.index', 'bi-clock', 'schedules.*'] : null,
         $manager ? 'PENGELOLAAN' : null,

@@ -14,6 +14,13 @@
             </div>
         @endforeach
     </div>
+    @if ($charts)
+        <div class="row">
+            <div class="col-lg-6 mb-3"><x-bar-chart title="Pendapatan 6 bulan terakhir" :data="$charts['revenue']" :format="Format::compactRupiah(...)" :full="Format::rupiah(...)" /></div>
+            <div class="col-lg-6 mb-3"><x-bar-chart title="Jam main terfavorit (6 bulan)" :data="$charts['hours']" unit="booking" /></div>
+            <div class="col-12 mb-3"><x-bar-chart title="Lapangan terlaris (6 bulan)" :data="$charts['courts']" unit="booking" horizontal /></div>
+        </div>
+    @endif
     <div class="card">
         <div class="card-header"><h2 class="card-title">Booking mendatang</h2></div>
         <div class="card-body p-0 table-responsive">

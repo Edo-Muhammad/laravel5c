@@ -46,8 +46,7 @@ class BookingController extends Controller
         $court = $courts->firstWhere('id', (int) $request->court_id);
         $date = $request->date('date') ?? today();
         $slots = $court
-            ? $court->schedules()->where('date', $date->toDateString())->where('status', 'available')
-                ->orderBy('start_time')->get()->reject(fn (Schedule $slot) => $slot->startsAt()->isPast())
+            ? $court->schedules()->bookableOn($date)->orderBy('start_time')->get()
             : collect();
 
         return view('bookings.create', [
