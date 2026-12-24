@@ -12,6 +12,7 @@
         <div class="card-footer d-flex flex-wrap gap-2">
             <button class="btn btn-primary"><i class="bi bi-file-earmark-pdf"></i> PDF Booking</button>
             <button class="btn btn-primary" formaction="{{ route('reports.revenue') }}"><i class="bi bi-file-earmark-pdf"></i> PDF Pendapatan</button>
+            <button class="btn btn-outline-primary" formaction="{{ route('exports.bookings') }}"><i class="bi bi-filetype-csv"></i> CSV Booking</button>
         </div>
     </form>
 @endsection

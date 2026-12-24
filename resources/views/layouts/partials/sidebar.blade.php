@@ -13,6 +13,7 @@
         $manager ? ['Lapangan', 'courts.index', 'bi-grid-1x2', 'courts.*'] : null,
         $manager ? ['Jadwal', 'schedules.index', 'bi-clock', 'schedules.*'] : null,
         $manager ? 'PENGELOLAAN' : null,
+        $manager ? ['Keuangan', 'finance.index', 'bi-wallet2', 'finance.*'] : null,
         $manager ? ['Laporan', 'reports.index', 'bi-file-earmark-pdf', 'reports.*'] : null,
         $user->isAdmin() ? ['Fasilitas', 'facilities.index', 'bi-cup-hot', 'facilities.*'] : null,
         $user->isAdmin() ? ['Pengguna', 'users.index', 'bi-people', 'users.*'] : null,

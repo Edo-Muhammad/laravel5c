@@ -8,6 +8,7 @@ return [
     'before_or_equal' => ':attribute tidak boleh setelah :date.',
     'between' => [
         'numeric' => ':attribute harus antara :min dan :max.',
+        'required_if' => ':attribute wajib diisi.',
         'string' => ':attribute harus antara :min dan :max karakter.',
     ],
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
@@ -40,8 +41,11 @@ return [
     'uploaded' => ':attribute gagal diunggah.',
 
     'attributes' => [
+        'account_name' => 'nama pemilik rekening',
+        'account_number' => 'nomor rekening',
         'address' => 'alamat',
         'amount' => 'jumlah',
+        'bank_name' => 'nama bank',
         'city' => 'kota',
         'close_time' => 'jam tutup',
         'comment' => 'komentar',
@@ -57,6 +61,7 @@ return [
         'longitude' => 'bujur',
         'method' => 'metode pembayaran',
         'name' => 'nama',
+        'note' => 'catatan',
         'open_time' => 'jam buka',
         'owner_id' => 'pemilik',
         'percent' => 'perubahan harga',

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['booking_id', 'method', 'amount', 'refund_amount', 'status', 'proof', 'paid_at'])]
+#[Fillable(['booking_id', 'method', 'amount', 'refund_amount', 'commission_rate', 'status', 'proof', 'paid_at'])]
 class Payment extends Model
 {
     use HasFactory;
@@ -35,6 +35,12 @@ class Payment extends Model
     public function netAmount(): float
     {
         return (float) $this->amount - (float) $this->refund_amount;
+    }
+
+    /** Komisi platform dari nilai setelah refund. */
+    public function commission(): float
+    {
+        return round($this->netAmount() * $this->commission_rate / 100);
     }
 
     /** Hanya data yang boleh dilihat pengguna ini. */

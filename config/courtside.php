@@ -9,4 +9,10 @@ return [
 
     // Check-in dibuka sekian menit sebelum jam main.
     'checkin_minutes' => 60,
+
+    // Komisi platform untuk booking baru, dalam persen.
+    'commission_percent' => 10,
+
+    // Pencairan saldo owner paling sedikit, dalam rupiah.
+    'min_payout' => 50000,
 ];

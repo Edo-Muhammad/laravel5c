@@ -31,7 +31,11 @@ class BookingService
                 'end_time' => $slot->end_time,
                 'total_price' => $slot->price,
             ]);
-            $booking->payment()->create(['method' => $method, 'amount' => $slot->price]);
+            $booking->payment()->create([
+                'method' => $method,
+                'amount' => $slot->price,
+                'commission_rate' => config('courtside.commission_percent'),
+            ]);
             $slot->update(['status' => 'booked']);
 
             return $booking;

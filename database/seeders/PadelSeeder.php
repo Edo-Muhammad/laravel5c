@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Facility;
+use App\Models\Payout;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Venue;
@@ -60,6 +61,11 @@ class PadelSeeder extends Seeder
         $venue2->pricingRules()->create(['name' => 'Diskon siang', 'days' => 'weekday', 'start_time' => '11:00', 'end_time' => '15:00', 'percent' => -20]);
 
         $this->seedHistory($courts, $customers);
+
+        Payout::create([
+            'owner_id' => $yeori->id, 'amount' => 500000, 'bank_name' => 'Bank Contoh', 'account_number' => '0000000001',
+            'account_name' => 'Owner Padel Yeori', 'status' => 'transferred', 'processed_at' => now()->subDays(10),
+        ]);
 
         foreach ($courts as $court) {
             $generator->generate($court, today(), today()->addDays(7));
