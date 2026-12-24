@@ -34,7 +34,7 @@
                         @if ($venue->facilities->isNotEmpty()) <p class="mt-2 mb-0"><x-facilities :venue="$venue" /></p> @endif
                     </div>
                     <div class="card-footer d-flex justify-content-between align-items-center">
-                        <span>{{ $free ? "$free slot kosong" : 'Penuh' }}</span>
+                        <span>{{ $free ? "$free slot kosong" : 'Tidak ada slot tersisa' }}</span>
                         <a href="{{ route('explore.show', ['venue' => $venue, 'date' => $date->toDateString()]) }}" class="btn btn-sm btn-primary">Lihat jadwal</a>
                     </div>
                 </div>

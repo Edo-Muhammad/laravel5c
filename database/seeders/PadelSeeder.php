@@ -107,7 +107,7 @@ class PadelSeeder extends Seeder
                     'method' => ['transfer', 'qris', 'e_wallet', 'cash'][$n % 4], 'amount' => $slot->price,
                     'status' => 'paid', 'paid_at' => $date->setTime(9, 0),
                 ]);
-                if ($n % 3 !== 2) {
+                if ($n % 4 !== 3) {
                     $booking->review()->create([
                         'user_id' => $booking->user_id, 'rating' => [5, 4, 5, 3, 4][$n % 5], 'comment' => $comments[$n % 4],
                     ]);

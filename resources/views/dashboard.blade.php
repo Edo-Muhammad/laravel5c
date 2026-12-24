@@ -3,11 +3,11 @@
 @section('content')
     <div class="row">
         @foreach ($stats as [$label, $value, $icon, $color])
-            <div class="col-6 col-lg-3">
+            <div class="col-sm-6 col-xl-3">
                 <div class="info-box">
                     <span class="info-box-icon text-bg-{{ $color }} shadow-sm"><i class="bi {{ $icon }}"></i></span>
                     <div class="info-box-content">
-                        <span class="info-box-text">{{ $label }}</span>
+                        <span class="info-box-text text-wrap">{{ $label }}</span>
                         <span class="info-box-number">{{ $value }}</span>
                     </div>
                 </div>
